@@ -153,6 +153,7 @@ jobs:
           stage_outputs() {
             git add -f project/manifest.json
             git add -f USERS.md
+            git add -f USERS_table.md
             git add -f README.md
             # git add -f index.html
           }
