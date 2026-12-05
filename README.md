@@ -10,7 +10,11 @@ Below is the current user layout of the MPW shuttle.
 
 ### OpenSUSI MPW Users Layout
 
+👉 [USERS_table.md](./USERS_table.md)
+
 [![MPW Layout](./USERS.svg)](https://opensusi.github.io/OpenSUSI_MPW_TR2026/)
+
+👉 [PREVIEW_table.md](./PREVIEW_table.md)
 
 [![MPW Layout Preview](./PREVIEW.svg)](https://opensusi.github.io/OpenSUSI_MPW_TR2026/)
 
