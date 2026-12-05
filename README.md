@@ -120,6 +120,15 @@ Below is the current user layout of the MPW shuttle.
     </tr>
   </tbody>
 </table>
+
+---
+
+### Users List
+
+Detailed table view:
+
+👉 [USERS.md](./USERS.md)
+
 ---
 
 ## 📂 Repository Structure
