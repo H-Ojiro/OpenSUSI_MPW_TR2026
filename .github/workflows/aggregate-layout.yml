@@ -85,9 +85,22 @@ jobs:
             --repo-owner "${{ github.repository_owner }}" \
             --repo-name "${{ github.event.repository.name }}" \
             --branch "$TARGET_BRANCH"
+          python3 scripts/generate_users_table.py \
+            --manifest project/manifest.json \
+            --output USERS_table.md \
+            --repo-owner "${{ github.repository_owner }}" \
+            --repo-name "${{ github.event.repository.name }}" \
+            --branch "$TARGET_BRANCH"
           python3 scripts/generate_preview_svg.py \
             --manifest project/manifest.json \
             --output PREVIEW.svg \
+            --repo-owner "${{ github.repository_owner }}" \
+            --repo-name "${{ github.event.repository.name }}" \
+            --branch "$TARGET_BRANCH" \
+            --update-readme
+          python3 scripts/generate_preview_table.py \
+            --manifest project/manifest.json \
+            --output PREVIEW_table.md \
             --repo-owner "${{ github.repository_owner }}" \
             --repo-name "${{ github.event.repository.name }}" \
             --branch "$TARGET_BRANCH" \
@@ -150,9 +163,22 @@ jobs:
               --repo-owner "${{ github.repository_owner }}" \
               --repo-name "${{ github.event.repository.name }}" \
               --branch "$TARGET_BRANCH"
+            python3 scripts/generate_users_table.py \
+              --manifest project/manifest.json \
+              --output USERS_table.md \
+              --repo-owner "${{ github.repository_owner }}" \
+              --repo-name "${{ github.event.repository.name }}" \
+              --branch "$TARGET_BRANCH"
             python3 scripts/generate_preview_svg.py \
               --manifest project/manifest.json \
               --output PREVIEW.svg \
+              --repo-owner "${{ github.repository_owner }}" \
+              --repo-name "${{ github.event.repository.name }}" \
+              --branch "$TARGET_BRANCH" \
+              --update-readme
+            python3 scripts/generate_preview_table.py \
+              --manifest project/manifest.json \
+              --output PREVIEW_table.md \
               --repo-owner "${{ github.repository_owner }}" \
               --repo-name "${{ github.event.repository.name }}" \
               --branch "$TARGET_BRANCH" \
@@ -197,7 +223,9 @@ jobs:
             git add -f project/manifest.json
             git add -f USERS.md
             git add -f USERS.svg
+            git add -f USERS_table.md
             git add -f PREVIEW.svg
+            git add -f PREVIEW_table.md
             git add -f README.md
             git add -f index.html
           }
