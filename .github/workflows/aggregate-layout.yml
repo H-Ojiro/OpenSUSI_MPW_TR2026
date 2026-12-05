@@ -100,7 +100,7 @@ jobs:
             --branch "$TARGET_BRANCH"
           python3 scripts/generate_preview_table.py \
             --manifest project/manifest.json \
-            --output PREVIEW_table.svg \
+            --output PREVIEW_table.md \
             --repo-owner "${{ github.repository_owner }}" \
             --repo-name "${{ github.event.repository.name }}" \
             --branch "$TARGET_BRANCH"
@@ -149,7 +149,7 @@ jobs:
               --branch "$TARGET_BRANCH"
             python3 scripts/generate_preview_table.py \
               --manifest project/manifest.json \
-              --output PREVIEW_table.svg \
+              --output PREVIEW_table.md \
               --repo-owner "${{ github.repository_owner }}" \
               --repo-name "${{ github.event.repository.name }}" \
               --branch "$TARGET_BRANCH"
