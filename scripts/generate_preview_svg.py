@@ -73,6 +73,46 @@ def render_gds(gds_path: Path, top_name: str | None) -> str:
     return base64.b64encode(output.getvalue()).decode("ascii")
 
 
+def users_readme_html(entries: dict, cols: int, rows: int, repo_owner: str, repo_name: str, branch: str) -> str:
+    """Build the linked user-tile image grid used in README.md."""
+    lines = ["<p>"]
+    for row in range(rows):
+        tiles = []
+        for col in range(cols):
+            entry = entries.get((col, row))
+            if not entry:
+                continue
+
+            gds_path = Path(entry.get("gdsFile", ""))
+            href = f"https://github.com/{repo_owner}/{repo_name}/tree/{branch}/{gds_path.parent.as_posix()}"
+            image = f"https://opensusi.github.io/{repo_name}/images/mpw/users-{row}-{col}.svg"
+            username = "TEG" if entry.get("type") == "teg" else str(entry.get("githubId", ""))
+            top_cell = str(entry.get("gdsTopCell") or "layout")
+            run_id = entry.get("sourceRunId") or "-"
+            alt = f"{username} — {top_cell} — Run: {run_id} — Tile: ({col},{row})"
+            tiles.append(
+                f'<a href="{escape(href, quote=True)}"><img src="{escape(image, quote=True)}" '
+                f'width="12.5%" alt="{escape(alt, quote=True)}"></a>'
+            )
+        lines.append("".join(tiles) + ("<br>" if row < rows - 1 else ""))
+    lines.append("</p>")
+    return "\n".join(lines)
+
+
+def update_readme_users(html: str) -> None:
+    readme_path = Path("README.md")
+    readme = readme_path.read_text(encoding="utf-8")
+    start_heading = "### OpenSUSI MPW Users Layout"
+    end_heading = "### OpenSUSI MPW Layout Preview (Layer 20/0)"
+    start = readme.find(start_heading)
+    end = readme.find(end_heading, start + len(start_heading))
+    if start < 0 or end < 0:
+        raise ValueError("Could not find the MPW users and preview headings in README.md")
+
+    readme = readme[:start] + start_heading + "\n\n" + html + "\n\n" + readme[end:]
+    readme_path.write_text(readme, encoding="utf-8")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=Path("project/manifest.json"))
@@ -147,15 +187,7 @@ def main() -> None:
     print(f"Wrote {args.output}")
 
     if args.update_readme:
-        readme_path = Path("README.md")
-        readme = readme_path.read_text(encoding="utf-8")
-        marker = "![MPW Layout](./USERS.svg)"
-        preview = "![MPW Layout Preview](./PREVIEW.svg)"
-        if preview not in readme:
-            if marker not in readme:
-                raise ValueError(f"Could not find {marker!r} in README.md")
-            readme = readme.replace(marker, marker + "\n\n" + preview, 1)
-            readme_path.write_text(readme, encoding="utf-8")
+        update_readme_users(users_readme_html(entries, cols, rows, args.repo_owner, args.repo_name, args.branch))
 
 
 if __name__ == "__main__":
