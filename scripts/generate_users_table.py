@@ -3,7 +3,7 @@
 # OpenSUSI MPW helper
 # LICENSE: Apache License Version 2.0
 # ----- ------ ----- ----- ------ ----- ----- ------ -----
-"""Generate USERS_table.md from project/manifest.json."""
+
 
 import argparse
 import json
@@ -16,7 +16,9 @@ from typing import Any
 
 DEFAULT_MANIFEST = Path("project/manifest.json")
 DEFAULT_OUTPUT = Path("USERS_table.md")
-DEFAULT_IMAGE_BASE_URL = "https://opensusi.github.io/OpenSUSI_MPW_TR2026/images/mpw"
+DEFAULT_IMAGE_BASE_URL = (
+    "https://opensusi.github.io/OpenSUSI_MPW_TR2026/images/mpw"
+)
 
 
 def normalize_string(value: Any, default: str = "-") -> str:
@@ -25,12 +27,13 @@ def normalize_string(value: Any, default: str = "-") -> str:
 
 
 def order_id_to_dir_name(order_id: Any) -> str:
-    """Match the directory naming used in the users/ tree."""
     value = normalize_string(order_id, default="")
-    match = re.fullmatch(r"ORD-20([0-9]{2})([0-9]{2})([0-9]{2})-(.+)", value)
+    match = re.fullmatch(
+        r"ORD-20([0-9]{2})([0-9]{2})([0-9]{2})-(.+)",
+        value,
+    )
     if not match:
         return value
-
     year, month, day, suffix = match.groups()
     return f"ORD-{year}{month}{day}-{suffix}"
 
@@ -53,7 +56,10 @@ def filter_entries(manifest: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def sort_entries(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    return sorted(entries, key=lambda entry: (int(entry["row"]), int(entry["col"])))
+    return sorted(
+        entries,
+        key=lambda entry: (int(entry["row"]), int(entry["col"])),
+    )
 
 
 def entry_label(entry: dict[str, Any]) -> str:
@@ -68,12 +74,15 @@ def entry_label(entry: dict[str, Any]) -> str:
     top = normalize_string(entry.get("gdsTopCell"))
     run_id = normalize_string(entry.get("sourceRunId"))
     row, col = int(entry["row"]), int(entry["col"])
-    return f"{title} — {top} — Run: {run_id} — Tile: ({col},{row})"
+
+    return (
+        f"{title} — {top} — Run: {run_id} "
+        f"— Tile: ({col},{row})"
+    )
 
 
 def entry_repo_path(entry: dict[str, Any]) -> str:
-    entry_type = entry.get("type", "")
-    if entry_type in {"teg", "fill"}:
+    if entry.get("type") in {"teg", "fill"}:
         return "users/000_system"
 
     github_id = normalize_string(entry.get("githubId"))
@@ -88,16 +97,21 @@ def generate_users_table(
     branch: str,
     image_base_url: str = DEFAULT_IMAGE_BASE_URL,
 ) -> str:
-    """Render linked layout tiles, grouped into one line per manifest row."""
     entries = sort_entries(filter_entries(manifest))
     by_row: dict[int, list[dict[str, Any]]] = {}
+
     for entry in entries:
         by_row.setdefault(int(entry["row"]), []).append(entry)
 
     lines = ["<p>"]
+
     for row in sorted(by_row):
-        row_entries = sorted(by_row[row], key=lambda entry: int(entry["col"]))
+        row_entries = sorted(
+            by_row[row],
+            key=lambda entry: int(entry["col"]),
+        )
         links: list[str] = []
+
         for entry in row_entries:
             row_num, col = int(entry["row"]), int(entry["col"])
             target = (
@@ -106,38 +120,67 @@ def generate_users_table(
             )
             image = f"{image_base_url}/users-{row_num}-{col}.svg"
             alt = escape(entry_label(entry), quote=True)
+
             links.append(
                 f'<a href="{escape(target, quote=True)}">'
-                f'<img src="{escape(image, quote=True)}" width="12.5%" '
-                f'alt="{alt}"></a>'
+                f'<img src="{escape(image, quote=True)}" '
+                f'width="12.5%" alt="{alt}"></a>'
             )
-        lines.append("".join(links) + ("<br>" if row != max(by_row) else ""))
+
+        is_last_row = row == max(by_row)
+        lines.append(
+            "".join(links)
+            + ("" if is_last_row else "<br>")
+        )
+
     lines.append("</p>")
     return "\n".join(lines) + "\n"
 
 
 def parse_args() -> argparse.Namespace:
     repo_owner, repo_name = get_default_repo()
+
     parser = argparse.ArgumentParser(
         description="Generate USERS_table.md from project/manifest.json"
     )
-    parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--repo-owner", default=repo_owner)
-    parser.add_argument("--repo-name", default=repo_name)
     parser.add_argument(
-        "--branch", default=os.environ.get("GITHUB_REF_NAME", "reticle-link")
+        "--manifest",
+        type=Path,
+        default=DEFAULT_MANIFEST,
     )
-    parser.add_argument("--image-base-url", default=DEFAULT_IMAGE_BASE_URL)
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_OUTPUT,
+    )
+    parser.add_argument(
+        "--repo-owner",
+        default=repo_owner,
+    )
+    parser.add_argument(
+        "--repo-name",
+        default=repo_name,
+    )
+    parser.add_argument(
+        "--branch",
+        default=os.environ.get("GITHUB_REF_NAME", "reticle-link"),
+    )
+    parser.add_argument(
+        "--image-base-url",
+        default=DEFAULT_IMAGE_BASE_URL,
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+
     if not args.manifest.exists():
         raise FileNotFoundError(f"manifest not found: {args.manifest}")
 
-    manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    manifest = json.loads(
+        args.manifest.read_text(encoding="utf-8")
+    )
     output = generate_users_table(
         manifest=manifest,
         repo_owner=args.repo_owner,
