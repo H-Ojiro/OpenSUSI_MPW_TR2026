@@ -98,6 +98,12 @@ jobs:
             --repo-owner "${{ github.repository_owner }}" \
             --repo-name "${{ github.event.repository.name }}" \
             --branch "$TARGET_BRANCH"
+          python3 scripts/generate_preview_table.py \
+            --manifest project/manifest.json \
+            --output PREVIEW_table.svg \
+            --repo-owner "${{ github.repository_owner }}" \
+            --repo-name "${{ github.event.repository.name }}" \
+            --branch "$TARGET_BRANCH"
           mkdir -p work
           # python3 scripts/generate_readme_image_tables.py \
           #   --manifest project/manifest.json \
@@ -141,6 +147,12 @@ jobs:
               --repo-owner "${{ github.repository_owner }}" \
               --repo-name "${{ github.event.repository.name }}" \
               --branch "$TARGET_BRANCH"
+            python3 scripts/generate_preview_table.py \
+              --manifest project/manifest.json \
+              --output PREVIEW_table.svg \
+              --repo-owner "${{ github.repository_owner }}" \
+              --repo-name "${{ github.event.repository.name }}" \
+              --branch "$TARGET_BRANCH"
             # python3 scripts/generate_readme_image_tables.py \
             #   --manifest project/manifest.json \
             #   --repo-owner "${{ github.repository_owner }}" \
@@ -154,7 +166,8 @@ jobs:
             git add -f project/manifest.json
             git add -f USERS.md
             git add -f USERS_table.md
-            git add -f README.md
+            git add -f PREVIEW_table.md
+            # git add -f README.md
             # git add -f index.html
           }
 
