@@ -104,6 +104,7 @@ jobs:
             --repo-owner "${{ github.repository_owner }}" \
             --repo-name "${{ github.event.repository.name }}" \
             --branch "$TARGET_BRANCH"
+          python3 scripts/update_readme.py
           mkdir -p work
           # python3 scripts/generate_readme_image_tables.py \
           #   --manifest project/manifest.json \
@@ -153,6 +154,7 @@ jobs:
               --repo-owner "${{ github.repository_owner }}" \
               --repo-name "${{ github.event.repository.name }}" \
               --branch "$TARGET_BRANCH"
+            python3 scripts/update_readme.py
             # python3 scripts/generate_readme_image_tables.py \
             #   --manifest project/manifest.json \
             #   --repo-owner "${{ github.repository_owner }}" \
