@@ -169,7 +169,7 @@ jobs:
             git add -f USERS.md
             git add -f USERS_table.md
             git add -f PREVIEW_table.md
-            # git add -f README.md
+            git add -f README.md
             # git add -f index.html
           }
 
